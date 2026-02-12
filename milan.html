@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Milan ?</title>
+
+<style>
+:root{
+  --card:#fff;
+  --text:#111;
+  --muted:#777;
+  --border:#e5e5e5;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(135deg,#f8f8f8,#ececec);
+  overflow:hidden;
+}
+
+.card{
+  width:min(600px,90vw);
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:48px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.06);
+  position:relative;
+  overflow:hidden;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+}
+
+.card.animate{ transform:scale(1.03); }
+
+h1{ margin:0 0 16px; font-size:32px; font-weight:600; }
+p{ margin:0 0 40px; color:var(--muted); line-height:1.6; }
+
+.content{
+  transition: opacity .35s ease, transform .35s ease;
+}
+.content.hide{
+  opacity:0;
+  transform: translateY(-6px);
+  pointer-events:none;
+}
+
+.buttons{
+  position:relative;
+  display:flex;
+  gap:16px;
+  min-height:56px;
+}
+
+button{
+  padding:14px 22px;
+  font-size:15px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:#fff;
+  cursor:pointer;
+  transition:transform .15s ease, opacity .15s ease;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:hover{ transform:translateY(-2px); }
+
+#yes{
+  background:var(--text);
+  color:#fff;
+  border-color:var(--text);
+}
+
+#no{
+  position:absolute;
+  left:140px;
+  top:0;
+}
+
+/* billet */
+.ticket{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:#fff;
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity .55s ease, transform .55s ease;
+  pointer-events:none;
+}
+
+.ticket.show{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+
+.ticket h2{
+  margin:0;
+  font-size:28px;
+}
+
+.route{
+  margin-top:6px;
+  font-size:14px;
+  color:var(--muted);
+  letter-spacing:.6px;
+}
+
+.flight-line{
+  width:82%;
+  height:2px;
+  background:var(--border);
+  margin:26px 0 10px;
+  position:relative;
+  overflow:hidden;
+}
+
+.plane{
+  position:absolute;
+  top:-12px;
+  left:-48px;
+  font-size:20px;
+}
+
+.fly{
+  animation: fly 2.7s cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+@keyframes fly{
+  0%{ left:-48px; opacity:.9; }
+  100%{ left:100%; opacity:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card, .ticket, .content{ transition:none; }
+  .fly{ animation:none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <div class="content" id="content">
+    <h1>Tu viens à Milan avec moi ? 🇮🇹</h1>
+    <p>
+      Petit week-end, bonne bouffe, soleil italien.<br />
+      Pas d’attente. Juste une belle manière de finir.
+    </p>
+
+    <div class="buttons" id="arena">
+      <button id="yes" type="button">Oui</button>
+      <button id="no" type="button">Non</button>
+    </div>
+  </div>
+
+  <div class="ticket" id="ticket" aria-hidden="true">
+    <h2>Vol confirmé ✈️</h2>
+    <div class="flight-line">
+      <div class="plane" id="plane">✈️</div>
+    </div>
+    <div class="route">PARIS → MILAN</div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const arena = document.getElementById("arena");
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const card = document.getElementById("card");
+  const ticket = document.getElementById("ticket");
+  const content = document.getElementById("content");
+  const plane = document.getElementById("plane");
+
+  function moveNoButton(avoidX = null, avoidY = null){
+    const a = arena.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+
+    const pad = 6;
+    const maxX = Math.max(pad, a.width - b.width - pad);
+    const maxY = Math.max(pad, a.height - b.height - pad);
+
+    let x, y, tries = 0;
+    do{
+      x = pad + Math.random() * maxX;
+      y = pad + Math.random() * maxY;
+      tries++;
+    } while (tries < 12 && avoidX !== null && Math.hypot(x - avoidX, y - avoidY) < 120);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+  }
+
+  function onApproach(clientX, clientY){
+    const a = arena.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+
+    const x = clientX - a.left;
+    const y = clientY - a.top;
+
+    const bx = (b.left - a.left) + b.width / 2;
+    const by = (b.top  - a.top ) + b.height / 2;
+
+    if (Math.hypot(x - bx, y - by) < 140) {
+      moveNoButton(x, y);
+    }
+  }
+
+  // init
+  requestAnimationFrame(() => moveNoButton());
+
+  // Desktop: souris
+  arena.addEventListener("mousemove", (e) => onApproach(e.clientX, e.clientY));
+
+  // Mobile: toucher
+  arena.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    if (t) onApproach(t.clientX, t.clientY);
+  }, { passive: true });
+
+  arena.addEventListener("touchmove", (e) => {
+    const t = e.touches[0];
+    if (t) onApproach(t.clientX, t.clientY);
+  }, { passive: true });
+
+  // Si on essaye de cliquer Non -> il fuit
+  noBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const a = arena.getBoundingClientRect();
+    moveNoButton(e.clientX - a.left, e.clientY - a.top);
+  });
+
+  // Oui -> animation billet
+  yesBtn.addEventListener("click", () => {
+    card.classList.add("animate");
+    content.classList.add("hide");
+
+    setTimeout(() => {
+      ticket.classList.add("show");
+      ticket.setAttribute("aria-hidden", "false");
+
+      // restart avion
+      plane.classList.remove("fly");
+      void plane.offsetWidth; // force reflow
+      plane.classList.add("fly");
+    }, 300);
+  });
+
+  window.addEventListener("resize", () => moveNoButton());
+});
+</script>
+
+</body>
+</html>
